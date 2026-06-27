@@ -34,12 +34,12 @@ def _remover_logs_antigos():
             pass
         
 def clicar_botao(template_path: str) -> bool:
-    location = pyautogui.locateOnScreen(
-        template_path,
-        confidence=config.MATH_IMAGEM,
-    )
-    
-    if location is None:
+    try:
+        location = pyautogui.locateOnScreen(
+            template_path,
+            confidence=config.MATH_IMAGEM,
+        )
+    except pyautogui.ImageNotFoundException:
         logging.warning(f"Botão não encontrado na tela: {template_path}")
         return False
     
