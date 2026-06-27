@@ -27,3 +27,63 @@ def test_setup_logging_mantem_logs_recentes(tmp_path):
         from automation import _remover_logs_antigos
         _remover_logs_antigos()
         assert log_recente.exists()
+        
+def test_clicar_botao_retorna_false_quando_nao_encontrado(caplog):
+    with patch("pyautogui.locateOnScreen", return_value=None), \
+         patch("time.sleep"):
+        from automation import clicar_botao
+        with caplog.at_level(logging.WARNING):
+            resultado = clicar_botao("templates/qualquer.png")
+            
+        assert resultado is False
+        assert "não encontrado" in caplog.text.lower()
+        
+def test_clicar_botao_retorna_true_e_clica_quando_encontrado():
+    mock_location = MagicMock()
+    
+    with patch("pyautogui.locateOnScreen", return_value=mock_location), \
+         patch("pyautogui.click") as mock_click, \
+         patch("time.sleep"):
+        from automation import clicar_botao
+        resultado = clicar_botao("templates/qualquer.png")
+        
+        assert resultado is True
+        mock_click.assert_called_once_with(mock_location)
+        
+def test_executar_ciclo_tenta_todas_as_paginas():
+    chamadas_pagina = []
+    chamadas_guardar = []
+    
+    def mock_clicar(template_path):
+        if "page_" in template_path:
+            chamadas_pagina.append(template_path)
+        elif "guardar_tudo" in template_path:
+            chamadas_guardar.append(template_path)
+        return True
+    
+    with patch("automation.clicar_botao", side_effect=mock_clicar), \
+         patch("time.sleep"):
+            from automation import executar_ciclo
+            executar_ciclo()
+            
+            assert len(chamadas_pagina) == 7
+            assert len(chamadas_guardar) == 7
+            
+def test_executar_ciclo_continua_mesmo_com_falha_em_pagina():
+    chamadas_guardar = []
+    
+    def mock_clicar (template_path):
+        if "page_3" in template_path:
+                return False
+        if "guardar_tudo" in template_path:
+            chamadas_guardar.append(template_path)
+        return True
+    
+    with patch("automation.clicar_botao", side_effect=mock_clicar), \
+         patch("time.sleep"):
+        from automation import executar_ciclo
+        executar_ciclo()
+        
+        assert len(chamadas_guardar) == 6
+                
+                
