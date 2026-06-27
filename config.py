@@ -1,0 +1,13 @@
+from pathlib import Path
+
+BASE_DIR = Path(__file__).parent
+
+INTERVALO_HORAS = 2
+MATH_IMAGEM = 0.8
+DELAY_CLICKS = 0.8
+DELAY_APOS_GUARDAR = 1.0
+TOTAL_PAGINAS = 7
+LOG_DIAS = 30
+
+TEMPLATES_DIR = BASE_DIR / "templates"
+LOGS_DIR = BASE_DIR / "logs"
