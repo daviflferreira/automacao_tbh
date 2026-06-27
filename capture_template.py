@@ -15,6 +15,9 @@ TAMANHOS = {
 def capturar_template(nome: str):
     largura, altura =  TAMANHOS["guardar_tudo"] if nome == "guardar_tudo" else TAMANHOS["page"]
     
+    if nome.startswith("page_"):
+        print(f"\n ^ Antes de capturar '{nome}': clique em OUTRA aba no jogo primeiro!")
+        print(f" A aba {nome[-1]} deve estar INATIVA (tom mais escuro numero menor quadrado menor).")
     print(f"\n-> Posicione o mouse sobre '{nome}' e pressione Enter...")
     input()
     
